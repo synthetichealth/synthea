@@ -337,7 +337,7 @@
           "transition": "Pediatric_Allergy_Check",
           "condition": {
             "condition_type": "Age",
-            "operator": ">",
+            "operator": "<",
             "quantity": 12,
             "unit": "years"
           }
