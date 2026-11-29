@@ -193,7 +193,7 @@
         "dosage": {
           "amount": 1,
           "frequency": 1,
-          "period": 60,
+          "period": 1,
           "unit": "days"
         },
         "duration": {

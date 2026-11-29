@@ -56,10 +56,10 @@
       "administration": true,
       "prescription": {
         "dosage": {
-          "amount": 4,
+          "amount": 1,
           "frequency": 1,
           "period": 1,
-          "unit": "hours"
+          "unit": "days"
         },
         "duration": {
           "quantity": 1,
