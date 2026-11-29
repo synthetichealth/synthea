@@ -635,7 +635,7 @@
       "prescription": {
         "dosage": {
           "amount": 1,
-          "frequency": 1,
+          "frequency": 2,
           "period": 1,
           "unit": "days"
         },

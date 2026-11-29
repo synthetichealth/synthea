@@ -477,7 +477,7 @@
       "assign_to_attribute": "ER_medication",
       "prescription": {
         "dosage": {
-          "amount": 1,
+          "amount": 2,
           "frequency": 1,
           "period": 1,
           "unit": "days"
