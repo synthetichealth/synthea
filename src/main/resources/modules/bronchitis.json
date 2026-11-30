@@ -342,9 +342,28 @@
       "type": "Simple",
       "remarks": [
         "Up to 95% of bronchitis cases are viral so antibiotics are rarely prescribed",
-        "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2278319/"
+        "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2278319/",
+        "FDA product labels give directions for this cough medicine from 12 years and for 160 MG chewable acetaminophen from 2 to 11 years."
       ],
       "complex_transition": [
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": "<",
+            "quantity": 2,
+            "unit": "years"
+          },
+          "transition": "End_Doctor_Visit"
+        },
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": "<",
+            "quantity": 12,
+            "unit": "years"
+          },
+          "transition": "Pediatric_Acetaminophen"
+        },
         {
           "condition": {
             "condition_type": "Symptom",
@@ -402,6 +421,19 @@
           "system": "RxNorm",
           "code": "313782",
           "display": "Acetaminophen 325 MG Oral Tablet"
+        }
+      ],
+      "direct_transition": "End_Doctor_Visit"
+    },
+    "Pediatric_Acetaminophen": {
+      "type": "MedicationOrder",
+      "assign_to_attribute": "OTC_Bronchitis_Med",
+      "reason": "Bronchitis_Infection",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "313820",
+          "display": "Acetaminophen 160 MG Chewable Tablet"
         }
       ],
       "direct_transition": "End_Doctor_Visit"
