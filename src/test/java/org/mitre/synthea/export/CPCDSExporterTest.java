@@ -4,7 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -33,7 +38,7 @@ public class CPCDSExporterTest {
 
 
     int numberOfPeople = 10;
-    Generator generator = new Generator(numberOfPeople);
+    Generator generator = new Generator(numberOfPeople, 42L, 42L);
     generator.options.overflow = false;
     for (int i = 0; i < numberOfPeople; i++) {
       generator.generatePerson(i);
@@ -57,12 +62,45 @@ public class CPCDSExporterTest {
 
       // the CPCDS exporter doesn't use the SimpleCSV class to write the data,
       // so we can use it here for a level of validation
-      SimpleCSV.parse(csvData);
+      List<LinkedHashMap<String, String>> rows = SimpleCSV.parse(csvData);
       assertTrue(SimpleCSV.isValid(csvData));
+      if (csvFile.getName().equals("CPCDS_Claims.csv")) {
+        checkDeductibles(rows);
+      }
 
       count++;
     }
 
     assertEquals("Expected 5 CSV files in the output directory, found " + count, 5, count);
+  }
+
+  /**
+   * The deductible of each line is the deductible the patient paid toward that line, and the
+   * deductible of each claim is the sum of the deductibles of its lines.
+   */
+  private void checkDeductibles(List<LinkedHashMap<String, String>> rows) {
+    assertTrue("No claims were exported", rows.size() > 0);
+    Map<String, BigDecimal> claimDeductibles = new HashMap<String, BigDecimal>();
+    Map<String, BigDecimal> lineDeductibleTotals = new HashMap<String, BigDecimal>();
+    for (Map<String, String> row : rows) {
+      String claimId = row.get("Claim unique identifier");
+      BigDecimal claimDeductible = new BigDecimal(row.get("Member paid deductible"));
+      BigDecimal lineDeductible = new BigDecimal(row.get("Line patient deductible"));
+      BigDecimal claimTotal = new BigDecimal(row.get("Claim total submitted amount"));
+      BigDecimal lineTotal = new BigDecimal(row.get("Line submitted amount"));
+      assertTrue(claimId, claimDeductible.compareTo(claimTotal) <= 0);
+      assertTrue(claimId, lineDeductible.compareTo(lineTotal) <= 0);
+      claimDeductibles.put(claimId, claimDeductible);
+      lineDeductibleTotals.merge(claimId, lineDeductible, BigDecimal::add);
+    }
+    int claimsWithDeductible = 0;
+    for (String claimId : claimDeductibles.keySet()) {
+      BigDecimal claimDeductible = claimDeductibles.get(claimId);
+      assertEquals(claimId, 0, claimDeductible.compareTo(lineDeductibleTotals.get(claimId)));
+      if (claimDeductible.signum() > 0) {
+        claimsWithDeductible++;
+      }
+    }
+    assertTrue("No claim had a deductible", claimsWithDeductible > 0);
   }
 }
