@@ -90,7 +90,11 @@ public class CPCDSExporterTest {
       BigDecimal lineTotal = new BigDecimal(row.get("Line submitted amount"));
       assertTrue(claimId, claimDeductible.compareTo(claimTotal) <= 0);
       assertTrue(claimId, lineDeductible.compareTo(lineTotal) <= 0);
-      claimDeductibles.put(claimId, claimDeductible);
+      BigDecimal previous = claimDeductibles.put(claimId, claimDeductible);
+      if (previous != null) {
+        // every line of a claim repeats the claim's deductible
+        assertEquals(claimId, 0, previous.compareTo(claimDeductible));
+      }
       lineDeductibleTotals.merge(claimId, lineDeductible, BigDecimal::add);
     }
     int claimsWithDeductible = 0;
