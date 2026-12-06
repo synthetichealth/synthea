@@ -1844,7 +1844,10 @@ public class FhirR4 {
         Coding coding = new Coding();
         coding.setCode(code.code);
         coding.setDisplay(code.display);
-        coding.setSystem(LOINC_URI);
+        // Use the code's own system; fall back to LOINC only if none is set,
+        // matching mapCodeToCodeableConcept for the first coding.
+        coding.setSystem(code.system == null
+            ? LOINC_URI : ExportHelper.getSystemURI(code.system));
         observationResource.getCode().addCoding(coding);
       }
     }

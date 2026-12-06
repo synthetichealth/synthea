@@ -24,6 +24,7 @@ import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Media;
 import org.hl7.fhir.r4.model.Observation;
 import org.hl7.fhir.r4.model.Quantity;
@@ -522,6 +523,68 @@ public class FHIRR4ExporterTest {
     assertTrue("Procedure resource missing but should have been included", foundProcedures);
     assertFalse("Condition resource found but should not have been included", foundConditions);
   }
+
+  @Test
+  public void testObservationAdditionalCodingKeepsItsSystem() throws Exception {
+    Config.set("exporter.fhir.included_resources", "Observation");
+    Config.set("exporter.fhir.excluded_resources", "");
+    FhirR4.reloadIncludeExclude();
+    try {
+      Person p = new Person(0L);
+      p.attributes.put(Person.RACE, "dummy value to prevent NPE");
+      p.attributes.put(Person.ETHNICITY, "dummy value to prevent NPE");
+      p.attributes.put(Person.FIRST_LANGUAGE, "english");
+      p.attributes.put(Person.BIRTHDATE, 0L);
+      p.attributes.put(Person.GENDER, "F");
+      p.coverage.setPlanToNoInsurance(0L);
+
+      Provider stub = new Provider();
+      stub.name = "Fake Provider";
+      stub.npi = "0";
+      Clinician doc = new Clinician(0, p, 0, stub);
+      ArrayList<Clinician> docs = new ArrayList<Clinician>();
+      docs.add(doc);
+      stub.clinicianMap.put(ClinicianSpecialty.GENERAL_PRACTICE, docs);
+      p.setProvider(EncounterType.WELLNESS, stub);
+      p.record.provider = stub;
+
+      HealthRecord.Encounter e = p.record.encounterStart(0, EncounterType.WELLNESS);
+      e.provider = p.record.provider;
+
+      // Same codes as the intraocular pressure module: a LOINC code followed
+      // by a SNOMED CT code for the same measurement.
+      HealthRecord.Observation obs = p.record.observation(0, "79893-4", 15.0);
+      obs.unit = "mm[Hg]";
+      obs.codes.add(new Code("LOINC", "79893-4", "Left eye Intraocular pressure"));
+      obs.codes.add(new Code("SNOMED-CT", "41633001",
+          "Intraocular pressure (observable entity)"));
+
+      Bundle bundle = FhirR4.convertToFHIR(p, 0);
+
+      Coding loinc = null;
+      Coding snomed = null;
+      for (BundleEntryComponent entry : bundle.getEntry()) {
+        if (entry.getResource() instanceof Observation) {
+          for (Coding coding : ((Observation) entry.getResource()).getCode().getCoding()) {
+            if ("79893-4".equals(coding.getCode())) {
+              loinc = coding;
+            } else if ("41633001".equals(coding.getCode())) {
+              snomed = coding;
+            }
+          }
+        }
+      }
+
+      assertTrue("LOINC coding missing from exported Observation", loinc != null);
+      assertTrue("SNOMED coding missing from exported Observation", snomed != null);
+      assertEquals("http://loinc.org", loinc.getSystem());
+      assertEquals("http://snomed.info/sct", snomed.getSystem());
+    } finally {
+      Config.set("exporter.fhir.included_resources", "");
+      FhirR4.reloadIncludeExclude();
+    }
+  }
+
 
   @Test
   public void testFHIRExportExcludes() throws Exception {
