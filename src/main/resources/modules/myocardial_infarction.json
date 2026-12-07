@@ -313,8 +313,41 @@
     },
     "End_MI_Onset": {
       "type": "ConditionEnd",
-      "direct_transition": "History of MI",
+      "direct_transition": "End_STEMI",
       "condition_onset": "MI_Onset"
+    },
+    "End_STEMI": {
+      "type": "ConditionEnd",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "401303003",
+          "display": "Acute ST segment elevation myocardial infarction (disorder)"
+        }
+      ],
+      "direct_transition": "End_NSTEMI"
+    },
+    "End_NSTEMI": {
+      "type": "ConditionEnd",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "401314000",
+          "display": "Acute non-ST segment elevation myocardial infarction (disorder)"
+        }
+      ],
+      "direct_transition": "End_Unstable_Angina"
+    },
+    "End_Unstable_Angina": {
+      "type": "ConditionEnd",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "4557003",
+          "display": "Preinfarction syndrome (disorder)"
+        }
+      ],
+      "direct_transition": "History of MI"
     }
   },
   "gmf_version": 2
