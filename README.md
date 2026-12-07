@@ -124,3 +124,7 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+## Related MCP server
+
+- [ClinicalTrials.gov Biotech Studies MCP](https://mcpstamp.com/free-servers/clinicaltrials-gov-biotech-studies-mcp/) searches registered clinical trial protocols, eligibility criteria, and outcomes with zero API keys.
