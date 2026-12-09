@@ -1,5 +1,11 @@
 {
   "name": "Abx_Tx",
+  "remarks": [
+    "Antibiotic choice for pregnant patients is driven by the pregnant attribute set by the pregnancy module, not by whether a pregnancy test was documented. Non-pregnant regimens are unchanged.",
+    "Pregnancy regimens follow ACOG Clinical Consensus No. 4, Urinary Tract Infections in Pregnant Individuals (Obstet Gynecol 2023), and the IDSA 2010 cystitis/pyelonephritis and 2019 asymptomatic bacteriuria guidelines. Fluoroquinolones are not used in pregnancy.",
+    "Cefpodoxime is a reasonable oral cephalosporin in this module, including when a penicillin allergy makes cephalexin a poor choice. ACOG Clinical Consensus No. 4 does not name cefpodoxime. It names beta-lactams such as cephalexin and amoxicillin-clavulanate. Cefpodoxime is an IDSA alternative (Gupta 2011).",
+    "Synthea has no G6PD deficiency module or attribute, so nitrofurantoin is not excluded for G6PD. Drug allergies store a reaction and a severity, including anaphylaxis on the penicillin allergy, but a module can only test Active Allergy by drug code. It cannot read reaction type or severity. Details are on Pregnant Female with Cystitis and Pregnant Female with Pyelo."
+  ],
   "states": {
     "Initial": {
       "type": "Initial",
@@ -56,7 +62,34 @@
     },
     "Female": {
       "type": "Simple",
+      "remarks": [
+        "Pyelonephritis is checked before cystitis. The old pregnancy gate required attribute pregnancy (the module sets pregnant) and GU_pregnancy_check, which CallSubmodule removes, so every pregnant patient received the non-pregnant regimen, including ciprofloxacin."
+      ],
       "conditional_transition": [
+        {
+          "transition": "Pregnant Female with Pyelo",
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "pregnant",
+                "operator": "==",
+                "value": true
+              },
+              {
+                "condition_type": "Active Condition",
+                "codes": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "45816000",
+                    "display": "Pyelonephritis (disorder)"
+                  }
+                ]
+              }
+            ]
+          }
+        },
         {
           "transition": "Pregnant Female with Cystitis",
           "condition": {
@@ -64,14 +97,19 @@
             "conditions": [
               {
                 "condition_type": "Attribute",
-                "attribute": "GU_pregnancy_check",
-                "operator": "is not nil"
-              },
-              {
-                "condition_type": "Attribute",
-                "attribute": "pregnancy",
+                "attribute": "pregnant",
                 "operator": "==",
                 "value": true
+              },
+              {
+                "condition_type": "Active Condition",
+                "codes": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "307426000",
+                    "display": "Acute infective cystitis (disorder)"
+                  }
+                ]
               }
             ]
           }
@@ -299,8 +337,40 @@
       },
       "direct_transition": "ED Check"
     },
+    "Nitro 7 day generic": {
+      "type": "MedicationOrder",
+      "remarks": [
+        "Pregnancy cystitis course: nitrofurantoin monohydrate/macrocrystals 100 mg twice daily for 7 days. Same generic product as Nitro 5 day (RxNorm 1648755). The 7-day brand Macrobid state is left unchanged for non-pregnant use."
+      ],
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": 1648755,
+          "display": "nitrofurantoin, macrocrystals 25 MG / nitrofurantoin, monohydrate 75 MG Oral Capsule",
+          "value_set": ""
+        }
+      ],
+      "reason": "uti",
+      "assign_to_attribute": "UTI_Tx",
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 2,
+          "period": 1,
+          "unit": "days"
+        },
+        "duration": {
+          "quantity": 7,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "ED Check"
+    },
     "Fosfo": {
       "type": "MedicationOrder",
+      "remarks": [
+        "Single 3 g oral dose, one sachet of granules dissolved in water. RxNorm 808917 is fosfomycin 3000 MG (3 g) Granules for Oral Solution, the single-dose sachet. Duration is one day. This is not a 5–7 day course. Cephalexin, amoxicillin-clavulanate, and cefpodoxime stay on 5–7 day orders. The same single-dose state is the IDSA dose for non-pregnant cystitis."
+      ],
       "codes": [
         {
           "system": "RxNorm",
@@ -469,32 +539,6 @@
       },
       "direct_transition": "ED Check"
     },
-    "Amox 7 day": {
-      "type": "MedicationOrder",
-      "codes": [
-        {
-          "system": "RxNorm",
-          "code": 308192,
-          "display": "amoxicillin 500 MG Oral Tablet",
-          "value_set": ""
-        }
-      ],
-      "reason": "uti",
-      "assign_to_attribute": "UTI_Tx",
-      "prescription": {
-        "dosage": {
-          "amount": 1,
-          "frequency": 3,
-          "period": 1,
-          "unit": "days"
-        },
-        "duration": {
-          "quantity": 7,
-          "unit": "days"
-        }
-      },
-      "direct_transition": "ED Check"
-    },
     "Cepha 5 day": {
       "type": "MedicationOrder",
       "codes": [
@@ -653,6 +697,9 @@
     },
     "Cefpo 100": {
       "type": "MedicationOrder",
+      "remarks": [
+        "Pregnancy cystitis course only: cefpodoxime 100 mg twice daily for 7 days, the upper end of the 5–7 day beta-lactam duration used for cystitis in pregnancy. Cefpodoxime is a reasonable oral cephalosporin but is not specifically named in ACOG Clinical Consensus No. 4, Urinary Tract Infections in Pregnant Individuals (Obstet Gynecol 2023)."
+      ],
       "codes": [
         {
           "system": "RxNorm",
@@ -671,7 +718,7 @@
           "unit": "days"
         },
         "duration": {
-          "quantity": 5,
+          "quantity": 7,
           "unit": "days"
         }
       },
@@ -698,6 +745,93 @@
         },
         "duration": {
           "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "ED Check"
+    },
+    "Cepha 13 day": {
+      "type": "MedicationOrder",
+      "remarks": [
+        "Pregnancy pyelonephritis oral step-down: cephalexin 500 mg four times daily for 13 days. The ED records ceftriaxone 1 g for 1 day. 1 + 13 is the 14-day total course. ACOG Clinical Consensus No. 4 counts the parenteral days in that total; some sources use 10–14 days."
+      ],
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": 197454,
+          "display": "cephalexin 500 MG Oral Tablet",
+          "value_set": ""
+        }
+      ],
+      "reason": "uti",
+      "assign_to_attribute": "UTI_Tx",
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 4,
+          "period": 1,
+          "unit": "days"
+        },
+        "duration": {
+          "quantity": 13,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "ED Check"
+    },
+    "AmxClav 875, 13 day": {
+      "type": "MedicationOrder",
+      "remarks": [
+        "Pregnancy pyelonephritis oral step-down: amoxicillin 875 mg / clavulanate 125 mg twice daily for 13 days. Added to the recorded 1 day of ceftriaxone, the total course is 14 days."
+      ],
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": 562508,
+          "display": "amoxicillin 875 MG / clavulanate 125 MG Oral Tablet",
+          "value_set": ""
+        }
+      ],
+      "reason": "uti",
+      "assign_to_attribute": "UTI_Tx",
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 2,
+          "period": 1,
+          "unit": "days"
+        },
+        "duration": {
+          "quantity": 13,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "ED Check"
+    },
+    "Cefpo 200, 13 day": {
+      "type": "MedicationOrder",
+      "remarks": [
+        "Pregnancy pyelonephritis oral step-down: cefpodoxime 200 mg twice daily for 13 days, so the recorded 1 day of ceftriaxone plus oral therapy is 14 days. Used when a penicillin allergy makes cephalexin and amoxicillin-clavulanate poor empiric choices. Cefpodoxime is not specifically named in ACOG Clinical Consensus No. 4. A cephalosporin is appropriate only when anaphylaxis risk is low. This module cannot read allergy reaction or severity, so it cannot switch high-risk penicillin allergy to aztreonam."
+      ],
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": 309078,
+          "display": "cefpodoxime 200 MG Oral Tablet",
+          "value_set": ""
+        }
+      ],
+      "reason": "uti",
+      "assign_to_attribute": "UTI_Tx",
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 2,
+          "period": 1,
+          "unit": "days"
+        },
+        "duration": {
+          "quantity": 13,
           "unit": "days"
         }
       },
@@ -731,7 +865,40 @@
     },
     "ED Check": {
       "type": "Simple",
+      "remarks": [
+        "Pregnant patients with pyelonephritis always receive a dose of ceftriaxone 1 g when they are in the ED. Non-pregnant pyelonephritis keeps the previous 75 percent chance of that dose."
+      ],
       "complex_transition": [
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "UTI_ED",
+                "operator": "==",
+                "value": true
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "pregnant",
+                "operator": "==",
+                "value": true
+              },
+              {
+                "condition_type": "Active Condition",
+                "codes": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "45816000",
+                    "display": "Pyelonephritis (disorder)"
+                  }
+                ]
+              }
+            ]
+          },
+          "transition": "Ceftriaxone"
+        },
         {
           "condition": {
             "condition_type": "And",
@@ -853,18 +1020,17 @@
     },
     "Pregnant Female with Cystitis": {
       "type": "Simple",
+      "remarks": [
+        "Empiric cystitis treatment in pregnancy, ACOG Clinical Consensus No. 4, Urinary Tract Infections in Pregnant Individuals (Obstet Gynecol 2023), and IDSA 2010/2019. Cephalexin, amoxicillin-clavulanate, and cefpodoxime are 5–7 days. Fosfomycin is one 3 g dose (RxNorm 808917), not a multi-day course. Fluoroquinolones are not used.",
+        "Nitrofurantoin 100 mg BID for 7 days (RxNorm 1648755) is allowed in the second trimester and in the third trimester until 38 weeks: pregnancy_trimester 2 or 3, pregnancy_near_term unset, and ckd < 4. It is not limited to the second trimester. It is excluded in the first trimester. ACOG allows it then only when no alternative is likely to work, and alternatives are modeled here, so it is not used in trimester 1. It is excluded from 38 weeks through 42 weeks and the early postpartum window, while pregnancy_near_term stays set and pregnant remains true. The pregnancy module sets trimester 2 at the 16-week visit and trimester 3 at the 28-week visit, and sets pregnancy_near_term at 38 weeks for every continuing pregnancy, including patients who deliver then without a visit. Weeks 14–16 stay on the first-trimester regimen because the pregnancy module has no 14-week state.",
+        "Other empiric agents: cephalexin 500 mg QID for 7 days (RxNorm 197454), amoxicillin-clavulanate 875/125 mg BID for 7 days (RxNorm 562508), fosfomycin 3 g once (RxNorm 808917), cefpodoxime 100 mg BID for 7 days (RxNorm 309076). Cefpodoxime is a reasonable oral cephalosporin but is not specifically named in ACOG Clinical Consensus No. 4. Amoxicillin alone is not used empirically because of E. coli resistance. Trimethoprim-sulfamethoxazole is not used empirically: ACOG allows it in the first trimester only when nothing else is suitable, a 3-day course is too short for pregnancy, and it is avoided near term.",
+        "A penicillin allergy (this module's penicillin V flag, RxNorm 7984) avoids amoxicillin-clavulanate and cephalexin, which shares the aminopenicillin R1 side chain. Cefpodoxime does not share that side chain. ACOG says a cephalosporin is appropriate only when anaphylaxis risk is low. Synthea records reaction manifestations and severities on the allergy, including anaphylaxis (SNOMED-CT 39579001) as a possible penicillin reaction in allergies/drug_allergy_incidence.json, but Generic Module Framework logic can only test Active Allergy by allergen code. It cannot read reaction type or severity, and no attribute marks a high-risk reaction. High-risk penicillin allergy would use fosfomycin for cystitis and aztreonam IV for pyelonephritis. That split is not available here, so penicillin-allergic patients still receive cefpodoxime. Nitrofurantoin is also avoided at CKD stage 4 or higher because urinary levels are unreliable below a creatinine clearance of about 30 mL/min, and the 875 mg amoxicillin-clavulanate dose is not appropriate at that GFR. Synthea does not model G6PD deficiency, so nitrofurantoin is not excluded for it."
+      ],
       "complex_transition": [
         {
           "condition": {
-            "condition_type": "At Least",
-            "minimum": 1,
+            "condition_type": "And",
             "conditions": [
-              {
-                "condition_type": "Attribute",
-                "attribute": "ckd",
-                "operator": ">=",
-                "value": 4
-              },
               {
                 "condition_type": "Active Allergy",
                 "codes": [
@@ -876,16 +1042,91 @@
                 ]
               },
               {
-                "condition_type": "Active Allergy",
-                "codes": [
+                "condition_type": "Or",
+                "conditions": [
                   {
-                    "system": "RxNorm",
-                    "code": 10831,
-                    "display": "Sulfamethoxazole / Trimethoprim"
+                    "condition_type": "Attribute",
+                    "attribute": "ckd",
+                    "operator": ">=",
+                    "value": 4
+                  },
+                  {
+                    "condition_type": "Not",
+                    "condition": {
+                      "condition_type": "And",
+                      "conditions": [
+                        {
+                          "condition_type": "Attribute",
+                          "attribute": "pregnancy_near_term",
+                          "operator": "is nil"
+                        },
+                        {
+                          "condition_type": "Or",
+                          "conditions": [
+                            {
+                              "condition_type": "Attribute",
+                              "attribute": "pregnancy_trimester",
+                              "operator": "==",
+                              "value": 2
+                            },
+                            {
+                              "condition_type": "Attribute",
+                              "attribute": "pregnancy_trimester",
+                              "operator": "==",
+                              "value": 3
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   }
                 ]
               }
             ]
+          },
+          "distributions": [
+            {
+              "transition": "Cefpo 100",
+              "distribution": 0.65
+            },
+            {
+              "transition": "Fosfo",
+              "distribution": 0.35
+            }
+          ]
+        },
+        {
+          "condition": {
+            "condition_type": "Active Allergy",
+            "codes": [
+              {
+                "system": "RxNorm",
+                "code": "7984",
+                "display": "Penicillin V"
+              }
+            ]
+          },
+          "distributions": [
+            {
+              "transition": "Nitro 7 day generic",
+              "distribution": 0.5
+            },
+            {
+              "transition": "Fosfo",
+              "distribution": 0.25
+            },
+            {
+              "transition": "Cefpo 100",
+              "distribution": 0.25
+            }
+          ]
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ckd",
+            "operator": ">=",
+            "value": 4
           },
           "distributions": [
             {
@@ -894,35 +1135,142 @@
             },
             {
               "transition": "Cefpo 100",
-              "distribution": 0.5
+              "distribution": 0.3
+            },
+            {
+              "transition": "Fosfo",
+              "distribution": 0.2
+            }
+          ]
+        },
+        {
+          "condition": {
+            "condition_type": "Not",
+            "condition": {
+              "condition_type": "And",
+              "conditions": [
+                {
+                  "condition_type": "Attribute",
+                  "attribute": "pregnancy_near_term",
+                  "operator": "is nil"
+                },
+                {
+                  "condition_type": "Or",
+                  "conditions": [
+                    {
+                      "condition_type": "Attribute",
+                      "attribute": "pregnancy_trimester",
+                      "operator": "==",
+                      "value": 2
+                    },
+                    {
+                      "condition_type": "Attribute",
+                      "attribute": "pregnancy_trimester",
+                      "operator": "==",
+                      "value": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "distributions": [
+            {
+              "transition": "Cepha 7 day",
+              "distribution": 0.4
+            },
+            {
+              "transition": "AmxClav 875, 7 day",
+              "distribution": 0.25
+            },
+            {
+              "transition": "Fosfo",
+              "distribution": 0.2
+            },
+            {
+              "transition": "Cefpo 100",
+              "distribution": 0.15
             }
           ]
         },
         {
           "distributions": [
             {
-              "transition": "Nitro 5 day",
-              "distribution": 0.05
-            },
-            {
-              "transition": "Amox 7 day",
-              "distribution": 0.12
-            },
-            {
-              "transition": "AmxClav 875, 7 day",
-              "distribution": 0.26
+              "transition": "Nitro 7 day generic",
+              "distribution": 0.45
             },
             {
               "transition": "Cepha 7 day",
-              "distribution": 0.26
+              "distribution": 0.2
+            },
+            {
+              "transition": "AmxClav 875, 7 day",
+              "distribution": 0.15
+            },
+            {
+              "transition": "Fosfo",
+              "distribution": 0.12
             },
             {
               "transition": "Cefpo 100",
-              "distribution": 0.26
+              "distribution": 0.08
+            }
+          ]
+        }
+      ]
+    },
+    "Pregnant Female with Pyelo": {
+      "type": "Simple",
+      "remarks": [
+        "ACOG Clinical Consensus No. 4 recommends initial inpatient treatment of pyelonephritis in pregnancy with a parenteral beta-lactam such as ceftriaxone 1 g IV daily, then an oral beta-lactam to complete 14 days in total, counting the intravenous days. Some sources use 10–14 days total. Nitrofurantoin and fosfomycin do not reach reliable renal levels and are not used. Fluoroquinolones and trimethoprim-sulfamethoxazole are not used.",
+        "Ceftriaxone 1 g IV (RxNorm 1665021) is unchanged: ED Check gives one dose to every pregnant patient with pyelonephritis. The module does not chart additional inpatient days. The oral step-down is therefore 13 days, so the recorded intravenous day plus oral therapy is 14 days, not 14 days of oral therapy after the intravenous dose. Oral choices: cephalexin 500 mg QID (RxNorm 197454), amoxicillin-clavulanate 875/125 mg BID (RxNorm 562508), or cefpodoxime 200 mg BID (RxNorm 309078). Cefpodoxime is not specifically named in ACOG Clinical Consensus No. 4.",
+        "Penicillin allergy uses cefpodoxime only. A cephalosporin is appropriate only when anaphylaxis risk is low. Allergy reactions and severities are stored, including anaphylaxis, but this module cannot read them. High-risk penicillin allergy would be treated with aztreonam IV. Aztreonam 2000 MG Injection (RxNorm 1664986) is ordered in the sepsis module and is not selected here, because a high-risk reaction cannot be identified. Cefpodoxime does not share the aminopenicillin side chain. CKD stage 4 or higher avoids the 875 mg amoxicillin-clavulanate dose."
+      ],
+      "complex_transition": [
+        {
+          "condition": {
+            "condition_type": "Active Allergy",
+            "codes": [
+              {
+                "system": "RxNorm",
+                "code": "7984",
+                "display": "Penicillin V"
+              }
+            ]
+          },
+          "transition": "Cefpo 200, 13 day"
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "ckd",
+            "operator": ">=",
+            "value": 4
+          },
+          "distributions": [
+            {
+              "transition": "Cepha 13 day",
+              "distribution": 0.6
             },
             {
-              "transition": "Sulfa 3 day",
-              "distribution": 0.05
+              "transition": "Cefpo 200, 13 day",
+              "distribution": 0.4
+            }
+          ]
+        },
+        {
+          "distributions": [
+            {
+              "transition": "Cepha 13 day",
+              "distribution": 0.45
+            },
+            {
+              "transition": "AmxClav 875, 13 day",
+              "distribution": 0.3
+            },
+            {
+              "transition": "Cefpo 200, 13 day",
+              "distribution": 0.25
             }
           ]
         }

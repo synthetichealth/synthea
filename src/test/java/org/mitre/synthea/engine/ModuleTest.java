@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 
 import org.junit.Test;
 import org.mitre.synthea.helpers.Utilities;
+import org.mitre.synthea.world.agents.Person;
 import org.powermock.reflect.Whitebox;
 
 public class ModuleTest {
@@ -312,5 +313,37 @@ public class ModuleTest {
         fail(e.getMessage());
       }
     });
+  }
+
+  /**
+   * Deliveries at 38 weeks skip the prenatal visit. The near-term flag is set
+   * before that split so nitrofurantoin stays off while pregnant remains true
+   * for the six weeks after birth.
+   */
+  @Test
+  public void pregnancyNearTermIsSetBeforeTheWeek38BirthSplit() {
+    Module pregnancy = Module.getModuleByPath("pregnancy");
+    assertNotNull(pregnancy);
+
+    Person person = new Person(1L);
+    State week38 = pregnancy.getState("Week_38");
+    assertEquals("Set_Pregnancy_Near_Term", week38.transition(person, 0L));
+
+    State nearTerm = pregnancy.getState("Set_Pregnancy_Near_Term");
+    assertTrue(nearTerm.process(person, 0L));
+    assertEquals(Boolean.TRUE, person.attributes.get("pregnancy_near_term"));
+
+    Transition split = nearTerm.getTransition();
+    assertTrue(split instanceof Transition.DistributedTransition);
+    List<?> options = Whitebox.getInternalState(split, "transitions");
+    assertEquals(2, options.size());
+    assertEquals("Normal_Birth",
+        Whitebox.getInternalState(options.get(0), "transition"));
+    assertEquals(Double.valueOf(0.25),
+        Whitebox.getInternalState(options.get(0), "distribution"));
+    assertEquals("Week_38_Visit",
+        Whitebox.getInternalState(options.get(1), "transition"));
+    assertEquals(Double.valueOf(0.75),
+        Whitebox.getInternalState(options.get(1), "distribution"));
   }
 }

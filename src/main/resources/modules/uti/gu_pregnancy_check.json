@@ -3,15 +3,23 @@
   "states": {
     "Initial": {
       "type": "Initial",
+      "direct_transition": "Record Pregnancy Check"
+    },
+    "Record Pregnancy Check": {
+      "type": "SetAttribute",
+      "attribute": "GU_Pregnancy_Check",
+      "value": true,
+      "remarks": [
+        "CallSubmodule deletes the history key 'GU_Pregnancy_Check Module' when this submodule returns, so that key cannot be read by telemed_path.json. This flag persists until urinary_tract_infections.json clears GU_Pregnancy_Check at the end of the episode. Antibiotic choice does not depend on it; abx_tx.json uses the pregnant attribute so a skipped pregnancy check cannot select a fluoroquinolone."
+      ],
+      "direct_transition": "Route by Setting"
+    },
+    "Route by Setting": {
+      "type": "Simple",
+      "remarks": [
+        "Care-setting flags persist until the episode ends, so a telemedicine visit that is later seen in clinic or the ED has more than one flag set. The in-person setting is checked first. Telemedicine alone cannot collect a urine pregnancy test, so that branch only discusses pregnancy."
+      ],
       "complex_transition": [
-        {
-          "condition": {
-            "condition_type": "Attribute",
-            "attribute": "UTI_Telemed",
-            "operator": "is not nil"
-          },
-          "transition": "Discuss Pregnancy"
-        },
         {
           "condition": {
             "condition_type": "Attribute",
@@ -45,6 +53,14 @@
               "distribution": 0.6
             }
           ]
+        },
+        {
+          "condition": {
+            "condition_type": "Attribute",
+            "attribute": "UTI_Telemed",
+            "operator": "is not nil"
+          },
+          "transition": "Discuss Pregnancy"
         }
       ]
     },
