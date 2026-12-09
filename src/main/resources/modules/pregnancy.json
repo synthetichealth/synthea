@@ -63,7 +63,7 @@
           "display": "Normal pregnancy (finding)"
         }
       ],
-      "direct_transition": "Pregnancy_Status_Observation"
+      "direct_transition": "Clear_Pregnancy_Near_Term_At_Conception"
     },
     "Pregnancy_Status_Observation": {
       "type": "Observation",
@@ -663,7 +663,7 @@
         "quantity": 4,
         "unit": "weeks"
       },
-      "direct_transition": "Week_16_Visit"
+      "direct_transition": "Set_Pregnancy_Trimester_2"
     },
     "Week_16_Visit": {
       "type": "Encounter",
@@ -849,7 +849,7 @@
         "quantity": 4,
         "unit": "weeks"
       },
-      "direct_transition": "Week_28_Visit"
+      "direct_transition": "Set_Pregnancy_Trimester_3"
     },
     "Week_28_Visit": {
       "type": "Encounter",
@@ -1160,7 +1160,7 @@
         },
         {
           "distribution": 0.75,
-          "transition": "Week_38_Visit"
+          "transition": "Set_Pregnancy_Near_Term"
         }
       ]
     },
@@ -2229,6 +2229,60 @@
       "type": "SetAttribute",
       "attribute": "pregnant",
       "value": false,
+      "direct_transition": "Clear_Pregnancy_Trimester"
+    },
+    "Clear_Pregnancy_Near_Term_At_Conception": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_near_term",
+      "remarks": [
+        "Drop a near-term flag left from a prior pregnancy before this pregnancy is dated. pregnancy_trimester and pregnancy_near_term are read by the UTI antibiotic submodule."
+      ],
+      "direct_transition": "Set_Pregnancy_Trimester_1"
+    },
+    "Set_Pregnancy_Trimester_1": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_trimester",
+      "value": 1,
+      "remarks": [
+        "Gestational age in this module is counted from Become_Pregnant, which lines up with the prenatal visit schedule (initial visit at 8 weeks, anatomy survey at 16 weeks, glucose screen at 28 weeks, group B strep at 36 weeks). Trimester 1 covers that clock from conception until the 16-week visit. The second trimester clinically begins at 14 weeks; there is no 14-week state, so the first-trimester value is kept until 16 weeks."
+      ],
+      "direct_transition": "Pregnancy_Status_Observation"
+    },
+    "Set_Pregnancy_Trimester_2": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_trimester",
+      "value": 2,
+      "remarks": [
+        "Set at the 16-week visit. Nitrofurantoin for cystitis is allowed from here until pregnancy_near_term is set."
+      ],
+      "direct_transition": "Week_16_Visit"
+    },
+    "Set_Pregnancy_Trimester_3": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_trimester",
+      "value": 3,
+      "remarks": [
+        "Set at the 28-week visit, the start of the third trimester on this module's clock. Nitrofurantoin remains appropriate until 38 weeks."
+      ],
+      "direct_transition": "Week_28_Visit"
+    },
+    "Set_Pregnancy_Near_Term": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_near_term",
+      "value": true,
+      "remarks": [
+        "Set when the 38-week visit is reached. Nitrofurantoin prescribing information says to avoid it at 38–42 weeks and during labor because of hemolytic anemia in the newborn. The flag stays set through the six weeks the pregnant attribute remains true after birth, which also keeps nitrofurantoin off during the early neonatal period."
+      ],
+      "direct_transition": "Week_38_Visit"
+    },
+    "Clear_Pregnancy_Trimester": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_trimester",
+      "direct_transition": "Clear_Pregnancy_Near_Term"
+    },
+    "Clear_Pregnancy_Near_Term": {
+      "type": "SetAttribute",
+      "attribute": "pregnancy_near_term",
       "direct_transition": "Become_Pregnant_Guard"
     },
     "Terminal": {

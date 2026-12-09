@@ -29,7 +29,7 @@
           "transition": "Dipstick",
           "condition": {
             "condition_type": "Attribute",
-            "attribute": "UTI_ambulatory",
+            "attribute": "UTI_Ambulatory",
             "operator": "is not nil"
           }
         },

@@ -3,7 +3,7 @@
   "states": {
     "Initial": {
       "type": "Initial",
-      "direct_transition": "UTI Diagnosis"
+      "direct_transition": "Clear Prior UTI_Tx"
     },
     "Terminal": {
       "type": "Terminal"
@@ -60,7 +60,7 @@
             "conditions": [
               {
                 "condition_type": "Attribute",
-                "attribute": "pregnancy",
+                "attribute": "pregnant",
                 "operator": "==",
                 "value": true
               },
@@ -202,6 +202,23 @@
           "code": "185345009",
           "display": "Encounter for symptom (procedure)"
         }
+      ],
+      "direct_transition": "Set UTI_Ambulatory"
+    },
+    "Clear Prior UTI_Tx": {
+      "type": "SetAttribute",
+      "attribute": "UTI_Tx",
+      "remarks": [
+        "MedicationEnd does not clear UTI_Tx. A leftover value from an earlier episode would make labs.json report no growth once UTI_Ambulatory is set. Clearing it here only affects a new ambulatory episode. Telemedicine follow-up calls ambulatory_eval directly and keeps UTI_Tx so a culture after treatment can still show no growth."
+      ],
+      "direct_transition": "UTI Diagnosis"
+    },
+    "Set UTI_Ambulatory": {
+      "type": "SetAttribute",
+      "attribute": "UTI_Ambulatory",
+      "value": true,
+      "remarks": [
+        "labs.json and gu_pregnancy_check.json read UTI_Ambulatory. The parent module clears it at the end of the episode. It was previously set only on the telemedicine follow-up path, so ambulatory visits never recorded a urine dipstick."
       ],
       "direct_transition": "UTI_HPI"
     },

@@ -62,11 +62,47 @@
         }
       },
       "unit": "minutes",
+      "direct_transition": "Set UTI_Telemed"
+    },
+    "Set UTI_Telemed": {
+      "type": "SetAttribute",
+      "attribute": "UTI_Telemed",
+      "value": true,
+      "remarks": [
+        "gu_pregnancy_check.json uses UTI_Telemed to discuss pregnancy instead of ordering a urine pregnancy test, which cannot be collected on a telemedicine visit. The parent module clears the attribute at the end of the episode."
+      ],
       "direct_transition": "UTI_HPI"
     },
     "Risk_Check": {
       "type": "Simple",
+      "remarks": [
+        "Pregnant patients with pyelonephritis are referred for in-person care. Patient Choice then sends them to the ED, where pyelonephritis in pregnancy is treated with ceftriaxone plus a 14-day oral beta-lactam."
+      ],
       "complex_transition": [
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "pregnant",
+                "operator": "==",
+                "value": true
+              },
+              {
+                "condition_type": "Active Condition",
+                "codes": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "45816000",
+                    "display": "Pyelonephritis (disorder)"
+                  }
+                ]
+              }
+            ]
+          },
+          "transition": "Referral_to_Ambulatory"
+        },
         {
           "condition": {
             "condition_type": "Active Condition",
@@ -102,7 +138,7 @@
             "conditions": [
               {
                 "condition_type": "Attribute",
-                "attribute": "pregnancy",
+                "attribute": "pregnant",
                 "operator": "==",
                 "value": true
               },
