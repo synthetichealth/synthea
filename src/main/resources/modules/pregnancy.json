@@ -1153,16 +1153,7 @@
         "quantity": 2,
         "unit": "weeks"
       },
-      "distributed_transition": [
-        {
-          "distribution": 0.25,
-          "transition": "Normal_Birth"
-        },
-        {
-          "distribution": 0.75,
-          "transition": "Set_Pregnancy_Near_Term"
-        }
-      ]
+      "direct_transition": "Set_Pregnancy_Near_Term"
     },
     "Week_38_Visit": {
       "type": "Encounter",
@@ -2271,9 +2262,18 @@
       "attribute": "pregnancy_near_term",
       "value": true,
       "remarks": [
-        "Set when the 38-week visit is reached. Nitrofurantoin prescribing information says to avoid it at 38–42 weeks and during labor because of hemolytic anemia in the newborn. The flag stays set through the six weeks the pregnant attribute remains true after birth, which also keeps nitrofurantoin off during the early neonatal period."
+        "Set at 38 weeks, before the birth-versus-visit split. A quarter of patients deliver at this point and never attend the 38-week visit; they still need the flag, because pregnant stays true through the six weeks after birth. Nitrofurantoin prescribing information says to avoid it at 38–42 weeks and during labor because of hemolytic anemia in the newborn. The flag stays set through that postpartum window, which also keeps nitrofurantoin off during the early neonatal period."
       ],
-      "direct_transition": "Week_38_Visit"
+      "distributed_transition": [
+        {
+          "distribution": 0.25,
+          "transition": "Normal_Birth"
+        },
+        {
+          "distribution": 0.75,
+          "transition": "Week_38_Visit"
+        }
+      ]
     },
     "Clear_Pregnancy_Trimester": {
       "type": "SetAttribute",
