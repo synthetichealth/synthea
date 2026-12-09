@@ -13,7 +13,10 @@
     "about 75% of those visits to the physician are unique patients. I therefore estimate (0.75 * 8.1M) = 6.08M ",
     "unique patients get UTIs every year, or about 1.9% of the population (out of 320M Americans in 2016).",
     "Several risk factors also increase the likelihood of a UTI including diabetes and obseity. Obesity doubles ",
-    "the risk for a UTI in women. For now these are not represented in this module."
+    "the risk for a UTI in women. For now these are not represented in this module.",
+    "Pregnancy antibiotic choice is in uti/abx_tx.json and follows ACOG Clinical Consensus No. 4, ",
+    "Urinary Tract Infections in Pregnant Individuals (Obstet Gynecol 2023). Cefpodoxime is used as ",
+    "an oral cephalosporin but is not specifically named in that consensus."
   ],
   "states": {
     "Initial": {
