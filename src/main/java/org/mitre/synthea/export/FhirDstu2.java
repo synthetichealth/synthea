@@ -1127,11 +1127,10 @@ public class FhirDstu2 {
       JsonObject rxInfo = medication.prescriptionDetails;
       DosageInstruction dosage = new DosageInstruction();
 
-      // as_needed is true if present
-      dosage.setAsNeeded(new BooleanDt(rxInfo.has("as_needed")));
+      dosage.setAsNeeded(new BooleanDt(medication.isAsNeeded()));
 
-      // as_needed is true if present
-      if ((rxInfo.has("dosage")) && (!rxInfo.has("as_needed"))) {
+      // as_needed is false
+      if ((rxInfo.has("dosage")) && (!medication.isAsNeeded())) {
         TimingDt timing = new TimingDt();
         Repeat timingRepeatComponent = new Repeat();
         timingRepeatComponent
@@ -1204,8 +1203,8 @@ public class FhirDstu2 {
       JsonObject rxInfo = medication.prescriptionDetails;
       MedicationAdministration.Dosage dosage = new MedicationAdministration.Dosage();
 
-      // as_needed is true if present
-      if ((rxInfo.has("dosage")) && (!rxInfo.has("as_needed"))) {
+      // as_needed is false
+      if ((rxInfo.has("dosage")) && (!medication.isAsNeeded())) {
         SimpleQuantityDt dose = new SimpleQuantityDt();
         dose.setValue(rxInfo.get("dosage").getAsJsonObject().get("amount").getAsDouble());
         dosage.setQuantity(dose);

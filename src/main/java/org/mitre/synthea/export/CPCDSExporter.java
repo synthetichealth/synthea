@@ -711,7 +711,7 @@ public class CPCDSExporter {
         JsonObject dosage;
         JsonObject duration;
 
-        if (medicationDetails == null || medicationDetails.has("as_needed")) {
+        if (medicationDetails == null || medication.isAsNeeded()) {
           dailyDosage = 0;
           daysSupply = 0;
         } else {
