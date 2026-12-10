@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 
@@ -313,4 +314,45 @@ public class ModuleTest {
       }
     });
   }
+
+  /*
+   * Test that no ImagingStudy instance has an empty title or the placeholder
+   * "Title of this image".
+   */
+  @Test
+  public void imagingStudyInstancesHaveRealTitles() throws Exception {
+    List<String> problems = new ArrayList<>();
+    Utilities.walkAllModules((modulesFolder, t) -> {
+      try {
+        String moduleRelativePath = modulesFolder.getParent().relativize(t).toString();
+        JsonReader reader = new JsonReader(new StringReader(
+            Utilities.readResourceOrPath(moduleRelativePath)));
+        JsonObject object = JsonParser.parseReader(reader).getAsJsonObject();
+        reader.close();
+        JsonObject states = object.getAsJsonObject("states");
+        for (String stateName : states.keySet()) {
+          JsonObject state = states.getAsJsonObject(stateName);
+          if (!"ImagingStudy".equals(state.get("type").getAsString())) {
+            continue;
+          }
+          JsonArray series = state.getAsJsonArray("series");
+          for (int i = 0; i < series.size(); i++) {
+            JsonArray instances = series.get(i).getAsJsonObject().getAsJsonArray("instances");
+            for (int j = 0; j < instances.size(); j++) {
+              JsonObject instance = instances.get(j).getAsJsonObject();
+              String title = instance.has("title") ? instance.get("title").getAsString() : "";
+              if (title.trim().isEmpty() || title.equals("Title of this image")) {
+                problems.add(moduleRelativePath + " => " + stateName + ": \"" + title + "\"");
+              }
+            }
+          }
+        }
+      } catch (Exception e) {
+        fail(e.getMessage());
+      }
+    });
+    assertTrue("ImagingStudy instances with a missing or placeholder title:\n"
+        + String.join("\n", problems), problems.isEmpty());
+  }
+  
 }

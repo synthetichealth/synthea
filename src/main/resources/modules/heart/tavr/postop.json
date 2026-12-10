@@ -264,7 +264,7 @@
           },
           "instances": [
             {
-              "title": "Title of this image",
+              "title": "Image of chest",
               "sop_class": {
                 "system": "DICOM-SOP",
                 "code": "1.2.840.10008.5.1.4.1.1.1.1",
@@ -440,7 +440,7 @@
           },
           "instances": [
             {
-              "title": "Title of this image",
+              "title": "Image of chest",
               "sop_class": {
                 "system": "DICOM-SOP",
                 "code": "1.2.840.10008.5.1.4.1.1.1.1",
