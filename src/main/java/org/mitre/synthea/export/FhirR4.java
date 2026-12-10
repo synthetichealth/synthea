@@ -2391,14 +2391,13 @@ public class FhirR4 {
       Dosage dosage = new Dosage();
 
       dosage.setSequence(1);
-      // as_needed is true if present
-      dosage.setAsNeeded(new BooleanType(rxInfo.has("as_needed")));
-      if (rxInfo.has("as_needed")) {
+      dosage.setAsNeeded(new BooleanType(medication.isAsNeeded()));
+      if (medication.isAsNeeded()) {
         dosage.setText("Take as needed.");
       }
 
       // as_needed is false
-      if ((rxInfo.has("dosage")) && (!rxInfo.has("as_needed"))) {
+      if ((rxInfo.has("dosage")) && (!medication.isAsNeeded())) {
         Timing timing = new Timing();
         TimingRepeatComponent timingRepeatComponent = new TimingRepeatComponent();
         timingRepeatComponent.setFrequency(
@@ -2501,7 +2500,7 @@ public class FhirR4 {
           new MedicationAdministrationDosageComponent();
 
       // as_needed is false
-      if ((rxInfo.has("dosage")) && (!rxInfo.has("as_needed"))) {
+      if ((rxInfo.has("dosage")) && (!medication.isAsNeeded())) {
         Quantity dose = new SimpleQuantity()
             .setValue(rxInfo.get("dosage").getAsJsonObject().get("amount").getAsDouble());
         dosage.setDose((SimpleQuantity) dose);

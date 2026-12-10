@@ -11,6 +11,8 @@ import ca.uhn.fhir.validation.ResultSeverityEnum;
 import ca.uhn.fhir.validation.SingleValidationMessage;
 import ca.uhn.fhir.validation.ValidationResult;
 
+import com.google.gson.JsonParser;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,7 +26,9 @@ import org.apache.commons.codec.binary.Base64;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Dosage;
 import org.hl7.fhir.r4.model.Media;
+import org.hl7.fhir.r4.model.MedicationRequest;
 import org.hl7.fhir.r4.model.Observation;
 import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.r4.model.SampledData;
@@ -336,6 +340,79 @@ public class FHIRR4ExporterTest {
         assertEquals(3, (int) data.getDimensions());
       }
     }
+  }
+
+  @Test
+  public void testMedicationAsNeededFalse() throws Exception {
+    Person person = new Person(0L);
+    person.attributes.put(Person.GENDER, "F");
+    person.attributes.put(Person.FIRST_LANGUAGE, "spanish");
+    person.attributes.put(Person.RACE, "other");
+    person.attributes.put(Person.ETHNICITY, "hispanic");
+    person.attributes.put(Person.INCOME, Integer.parseInt(Config
+        .get("generate.demographics.socioeconomic.income.poverty")) * 2);
+    person.attributes.put(Person.OCCUPATION_LEVEL, 1.0);
+    person.history = new LinkedList<>();
+
+    Provider stub = new Provider();
+    stub.name = "Fake Provider";
+    stub.npi = "0";
+    Clinician doc = new Clinician(0, person, 0, stub);
+    doc.attributes.put(Person.GENDER, "F");
+    ArrayList<Clinician> docs = new ArrayList<Clinician>();
+    docs.add(doc);
+    stub.clinicianMap.put(ClinicianSpecialty.GENERAL_PRACTICE, docs);
+    person.setProvider(EncounterType.AMBULATORY, stub);
+    person.setProvider(EncounterType.WELLNESS, stub);
+    person.setProvider(EncounterType.EMERGENCY, stub);
+    person.setProvider(EncounterType.INPATIENT, stub);
+
+    Long time = System.currentTimeMillis();
+    long birthTime = time - Utilities.convertTime("years", 35);
+    person.attributes.put(Person.BIRTHDATE, birthTime);
+
+    PayerManager.loadNoInsurance();
+    person.coverage.setPlanToNoInsurance((long) person.attributes.get(Person.BIRTHDATE));
+    person.coverage.setPlanToNoInsurance(time + 1);
+
+    Module module = TestHelper.getFixture("observation.json");
+    State encounter = module.getState("SomeEncounter");
+    assertTrue(encounter.process(person, time));
+    person.history.add(encounter);
+
+    // "as_needed": false is a scheduled medication, "as_needed": true is taken as needed
+    HealthRecord.Medication scheduled = person.record.medicationStart(time, "314231", true);
+    scheduled.codes.add(new Code("RxNorm", "314231", "Simvastatin 10 MG Oral Tablet"));
+    scheduled.prescriptionDetails = JsonParser.parseString("{\"as_needed\": false}")
+        .getAsJsonObject();
+    HealthRecord.Medication prn = person.record.medicationStart(time, "313782", false);
+    prn.codes.add(new Code("RxNorm", "313782", "Acetaminophen 325 MG Oral Tablet"));
+    prn.prescriptionDetails = JsonParser.parseString("{\"as_needed\": true}")
+        .getAsJsonObject();
+
+    FhirContext ctx = FhirR4.getContext();
+    IParser parser = ctx.newJsonParser().setPrettyPrint(true);
+    String fhirJson = FhirR4.convertToFHIRJson(person, time);
+    Bundle bundle = parser.parseResource(Bundle.class, fhirJson);
+
+    int found = 0;
+    for (BundleEntryComponent entry : bundle.getEntry()) {
+      if (entry.getResource() instanceof MedicationRequest) {
+        MedicationRequest request = (MedicationRequest) entry.getResource();
+        String code = request.getMedicationCodeableConcept().getCodingFirstRep().getCode();
+        Dosage dosage = request.getDosageInstructionFirstRep();
+        if (code.equals("314231")) {
+          assertFalse(dosage.getAsNeededBooleanType().booleanValue());
+          assertFalse("Take as needed.".equals(dosage.getText()));
+          found++;
+        } else if (code.equals("313782")) {
+          assertTrue(dosage.getAsNeededBooleanType().booleanValue());
+          assertEquals("Take as needed.", dosage.getText());
+          found++;
+        }
+      }
+    }
+    assertEquals(2, found);
   }
 
   @Test
