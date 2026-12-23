@@ -1962,7 +1962,38 @@
               }
             ]
           },
-          "transition": "Diagnose_Microalbuminuria"
+          "transition": "End_Generic_Microalbuminuria"
+        },
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "microalbuminuria",
+                "operator": "is not nil"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "diabetes",
+                "operator": "is nil"
+              },
+              {
+                "condition_type": "Not",
+                "condition": {
+                  "condition_type": "Active Condition",
+                  "codes": [
+                    {
+                      "system": "SNOMED-CT",
+                      "code": "312975006",
+                      "display": "Microalbuminuria (finding)"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "transition": "Diagnose_Generic_Microalbuminuria"
         },
         {
           "condition": {
@@ -1991,6 +2022,28 @@
           "transition": "Check_Proteinuria"
         }
       ]
+    },
+    "Diagnose_Generic_Microalbuminuria": {
+      "type": "ConditionOnset",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "312975006",
+          "display": "Microalbuminuria (finding)"
+        }
+      ],
+      "direct_transition": "Check_Proteinuria"
+    },
+    "End_Generic_Microalbuminuria": {
+      "type": "ConditionEnd",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "312975006",
+          "display": "Microalbuminuria (finding)"
+        }
+      ],
+      "direct_transition": "Diagnose_Microalbuminuria"
     },
     "Diagnose_Microalbuminuria": {
       "type": "ConditionOnset",
@@ -2046,7 +2099,38 @@
               }
             ]
           },
-          "transition": "Diagnose_Proteinuria"
+          "transition": "End_Generic_Proteinuria"
+        },
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Attribute",
+                "attribute": "proteinuria",
+                "operator": "is not nil"
+              },
+              {
+                "condition_type": "Attribute",
+                "attribute": "diabetes",
+                "operator": "is nil"
+              },
+              {
+                "condition_type": "Not",
+                "condition": {
+                  "condition_type": "Active Condition",
+                  "codes": [
+                    {
+                      "system": "SNOMED-CT",
+                      "code": "29738008",
+                      "display": "Proteinuria (finding)"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "transition": "Diagnose_Generic_Proteinuria"
         },
         {
           "condition": {
@@ -2075,6 +2159,28 @@
           "transition": "Check_End_Stage_Renal_Disease"
         }
       ]
+    },
+    "Diagnose_Generic_Proteinuria": {
+      "type": "ConditionOnset",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "29738008",
+          "display": "Proteinuria (finding)"
+        }
+      ],
+      "direct_transition": "Check_End_Stage_Renal_Disease"
+    },
+    "End_Generic_Proteinuria": {
+      "type": "ConditionEnd",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "29738008",
+          "display": "Proteinuria (finding)"
+        }
+      ],
+      "direct_transition": "Diagnose_Proteinuria"
     },
     "Diagnose_Proteinuria": {
       "type": "ConditionOnset",
