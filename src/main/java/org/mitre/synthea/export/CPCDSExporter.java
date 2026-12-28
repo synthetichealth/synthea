@@ -476,7 +476,7 @@ public class CPCDSExporter {
       BigDecimal memberReimbursement = Claim.ZERO_CENTS;
       BigDecimal paymentAmount = Claim.ZERO_CENTS;
       BigDecimal toProvider = Claim.ZERO_CENTS;
-      BigDecimal deductible = encounter.claim.person.coverage.getTotalCoverage();
+      BigDecimal deductible = attributes.getTotalDeductiblePaid();
       BigDecimal liability = Claim.ZERO_CENTS;
       BigDecimal copay = Claim.ZERO_CENTS;
 
@@ -553,7 +553,7 @@ public class CPCDSExporter {
         cond.append("").append(',');
         cond.append(cost).append(',');
         cond.append(cost).append(',');
-        cond.append(encounter.claim.person.coverage.getTotalCoverage()).append(',');
+        cond.append(deductiblePaid(encounter, condition)).append(',');
         cond.append(cost).append(',');
         cond.append(0.00).append(',');
         cond.append(cost).append(',');
@@ -628,7 +628,7 @@ public class CPCDSExporter {
         proc.append("").append(',');
         proc.append(cost).append(',');
         proc.append(cost).append(',');
-        proc.append(encounter.claim.person.coverage.getTotalCoverage()).append(',');
+        proc.append(deductiblePaid(encounter, procedure)).append(',');
         proc.append(cost).append(',');
         proc.append(0.00).append(',');
         proc.append(cost).append(',');
@@ -803,7 +803,7 @@ public class CPCDSExporter {
                 ? 0 : cost.longValue() / (dailyDosage * daysSupply))).append(',');
         med.append(cost).append(',');
         med.append(cost).append(',');
-        med.append(encounter.claim.person.coverage.getTotalCoverage()).append(',');
+        med.append(deductiblePaid(encounter, medication)).append(',');
         med.append(cost).append(',');
         med.append(0.00).append(',');
         med.append(cost).append(',');
@@ -871,7 +871,7 @@ public class CPCDSExporter {
         dev.append("").append(',');
         dev.append(cost).append(',');
         dev.append(cost).append(',');
-        dev.append(encounter.claim.person.coverage.getTotalCoverage()).append(',');
+        dev.append(deductiblePaid(encounter, device)).append(',');
         dev.append(cost).append(',');
         dev.append(0.00).append(',');
         dev.append(cost).append(',');
@@ -1000,6 +1000,28 @@ public class CPCDSExporter {
   }
 
   /**
+   * Returns the deductible the patient paid toward an entry of the encounter. Conditions,
+   * procedures and devices are line items of the encounter's claim, and each medication has a
+   * claim of its own.
+   *
+   * @param encounter The encounter the entry belongs to
+   * @param entry The condition, procedure, medication or device
+   * @return the deductible paid toward the entry, or zero if it was not billed
+   */
+  private static BigDecimal deductiblePaid(Encounter encounter, Entry entry) {
+    if (entry instanceof Medication) {
+      Claim claim = ((Medication) entry).claim;
+      return claim == null ? Claim.ZERO_CENTS : claim.getTotalDeductiblePaid();
+    }
+    for (Claim.ClaimEntry item : encounter.claim.items) {
+      if (item.entry == entry) {
+        return item.getDeductiblePaid();
+      }
+    }
+    return Claim.ZERO_CENTS;
+  }
+
+  /**
    * Create a random long between an upper and lower bound. Utilizing longs to
    * cope with 10+ digit integers.
    *
@@ -1042,6 +1064,7 @@ public class CPCDSExporter {
     private String npiProvider;
     private String npiPrescribingProvider;
     private BigDecimal totalClaimCost = Claim.ZERO_CENTS;
+    private BigDecimal totalDeductiblePaid = Claim.ZERO_CENTS;
 
     /**
      * Constructor. Takes the encounter and processes relevant encounters based on
@@ -1122,20 +1145,28 @@ public class CPCDSExporter {
 
       for (Entry condition : encounter.conditions) {
         totalClaimCost = totalClaimCost.add(condition.getCost());
+        totalDeductiblePaid = totalDeductiblePaid.add(deductiblePaid(encounter, condition));
       }
       for (Procedure procedure : encounter.procedures) {
         totalClaimCost = totalClaimCost.add(procedure.getCost());
+        totalDeductiblePaid = totalDeductiblePaid.add(deductiblePaid(encounter, procedure));
       }
       for (Medication medication : encounter.medications) {
         totalClaimCost = totalClaimCost.add(medication.getCost());
+        totalDeductiblePaid = totalDeductiblePaid.add(deductiblePaid(encounter, medication));
       }
       for (Device device : encounter.devices) {
         totalClaimCost = totalClaimCost.add(device.getCost());
+        totalDeductiblePaid = totalDeductiblePaid.add(deductiblePaid(encounter, device));
       }
     }
 
     public BigDecimal getTotalClaimCost() {
       return totalClaimCost;
+    }
+
+    public BigDecimal getTotalDeductiblePaid() {
+      return totalDeductiblePaid;
     }
 
     public String getNpiPrescribingProvider() {
