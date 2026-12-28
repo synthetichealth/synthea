@@ -617,7 +617,7 @@ public class CSVExporter {
       return;
     }
 
-    // DATE,PATIENT,ENCOUNTER,CATEGORY,CODE,DESCRIPTION,VALUE,UNITS
+    // DATE,PATIENT,ENCOUNTER,CATEGORY,SYSTEM,CODE,DESCRIPTION,VALUE,UNITS,TYPE
     StringBuilder s = new StringBuilder();
 
     s.append(iso8601Timestamp(observation.start)).append(',');
@@ -630,6 +630,7 @@ public class CSVExporter {
 
     Code coding = observation.codes.get(0);
 
+    s.append(clean(coding.system)).append(','); // changed
     s.append(coding.code).append(',');
     s.append(clean(coding.display)).append(',');
 

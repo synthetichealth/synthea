@@ -627,6 +627,20 @@ public class CSVExporterTest {
     }
   }
 
+  @Test
+  public void testObservationsIncludeCodeSystem() throws Exception {
+    List<? extends Map<String, String>> observations = exportObservations();
+
+    assertFalse("Expected observations in observations.csv", observations.isEmpty());
+    for (Map<String, String> observation : observations) {
+      assertTrue("observations.csv must have a SYSTEM column: " + observation.keySet(),
+          observation.containsKey("SYSTEM"));
+      String system = observation.get("SYSTEM");
+      assertTrue("Every observation must name its code system: " + observation,
+          system != null && !system.isEmpty());
+    }
+  }
+
   /**
    * Generate a small population, export it to CSV, and parse the resulting observations file.
    * @return the rows of observations.csv
