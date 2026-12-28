@@ -210,6 +210,32 @@
       "display": "Penicillin V"
     }]
   },
+  "penicillinAngioedemaOrHivesTest" : {
+    "condition_type" : "Active Allergy",
+    "codes": [{
+      "system": "RxNorm",
+      "code": "7984",
+      "display": "Penicillin V"
+    }],
+    "reactions": [{
+      "system": "SNOMED-CT",
+      "code": "402387002",
+      "display": "Allergic angioedema (disorder)"
+    }, {
+      "system": "SNOMED-CT",
+      "code": "247472004",
+      "display": "Wheal (finding)"
+    }]
+  },
+  "penicillinReactionByAttributeTest" : {
+    "condition_type" : "Active Allergy",
+    "referenced_by_attribute" : "Penicillin Allergy",
+    "reactions": [{
+      "system": "SNOMED-CT",
+      "code": "247472004",
+      "display": "Wheal (finding)"
+    }]
+  },
   "alzheimersConditionTest" : {
     "condition_type" : "Active Condition",
     "referenced_by_attribute" : "Alzheimer's Variant"

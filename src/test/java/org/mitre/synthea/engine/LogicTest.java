@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -429,6 +430,54 @@ public class LogicTest {
 
     person.record.allergyEnd(time, penicillinCode.code);
     assertFalse(doTest("penicillinAllergyTest"));
+  }
+
+  @Test
+  public void test_allergy_condition_with_reactions() {
+    clearRecord(person);
+    assertFalse(doTest("penicillinAngioedemaOrHivesTest"));
+    assertFalse(doTest("penicillinReactionByAttributeTest"));
+
+    HealthRecord.Allergy allergy = person.record.allergyStart(time, "7984");
+    person.attributes.put("Penicillin Allergy", allergy);
+    assertTrue(doTest("penicillinAllergyTest"));
+    assertFalse(doTest("penicillinAngioedemaOrHivesTest"));
+    assertFalse(doTest("penicillinReactionByAttributeTest"));
+
+    allergy.reactions = new HashMap<>();
+    allergy.reactions.put(new HealthRecord.Code("SNOMED-CT", "271807003",
+        "Eruption of skin (disorder)"), HealthRecord.ReactionSeverity.MILD);
+    assertFalse(doTest("penicillinAngioedemaOrHivesTest"));
+
+    allergy.reactions.put(new HealthRecord.Code("SNOMED-CT", "247472004",
+        "Wheal (finding)"), HealthRecord.ReactionSeverity.MILD);
+    assertTrue(doTest("penicillinAngioedemaOrHivesTest"));
+    assertTrue(doTest("penicillinReactionByAttributeTest"));
+
+    person.record.allergyEnd(time, "7984");
+    assertFalse(doTest("penicillinAngioedemaOrHivesTest"));
+    assertFalse(doTest("penicillinReactionByAttributeTest"));
+  }
+
+  @Test
+  public void test_allergy_condition_with_reactions_in_split_records() {
+    clearRecord(person);
+    HealthRecord.Allergy allergy = person.record.allergyStart(time, "7984");
+    allergy.codes.add(new HealthRecord.Code("RxNorm", "7984", "Penicillin V"));
+    person.record.present.remove("7984");
+    State onset = new State.Simple();
+    onset.entry = allergy;
+    person.history = new LinkedList<>();
+    person.history.add(onset);
+    person.hasMultipleRecords = true;
+    assertTrue(doTest("penicillinAllergyTest"));
+    assertFalse(doTest("penicillinAngioedemaOrHivesTest"));
+
+    allergy.reactions = new HashMap<>();
+    allergy.reactions.put(new HealthRecord.Code("SNOMED-CT", "402387002",
+        "Allergic angioedema (disorder)"), HealthRecord.ReactionSeverity.MILD);
+    assertTrue(doTest("penicillinAngioedemaOrHivesTest"));
+    person.hasMultipleRecords = false;
   }
 
   @Test

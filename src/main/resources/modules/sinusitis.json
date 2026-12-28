@@ -197,7 +197,7 @@
         },
         {
           "distribution": 0.2,
-          "transition": "Penicillin_Allergy_Check"
+          "transition": "Antibiotic_Age_Check"
         }
       ]
     },
@@ -207,6 +207,7 @@
         "https://www.drugs.com/dosage/amoxicillin.html#Usual_Adult_Dose_for_Sinusitis"
       ],
       "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
       "codes": [
         {
           "system": "RxNorm",
@@ -214,7 +215,13 @@
           "display": "Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet"
         }
       ],
-      "direct_transition": "End_Encounter"
+      "prescription": {
+        "duration": {
+          "quantity": 7,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_7_Day_Course"
     },
     "End_Encounter": {
       "type": "EncounterEnd",
@@ -229,34 +236,7 @@
       },
       "conditional_transition": [
         {
-          "condition": {
-            "condition_type": "And",
-            "conditions": [
-              {
-                "condition_type": "Active Medication",
-                "codes": [
-                  {
-                    "system": "RxNorm",
-                    "code": "562251",
-                    "display": "Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet"
-                  }
-                ]
-              },
-              {
-                "condition_type": "Active Condition",
-                "codes": [
-                  {
-                    "system": "SNOMED-CT",
-                    "code": "75498004",
-                    "display": "Acute bacterial sinusitis (disorder)"
-                  }
-                ]
-              }
-            ]
-          },
-          "transition": "Sinusitis_Ends"
-        },
-        {
+          "transition": "Sinusitis_Ends",
           "condition": {
             "condition_type": "Active Condition",
             "codes": [
@@ -266,8 +246,20 @@
                 "display": "Viral sinusitis (disorder)"
               }
             ]
-          },
-          "transition": "Sinusitis_Ends"
+          }
+        },
+        {
+          "transition": "Observed_Bacterial_Outcome",
+          "condition": {
+            "condition_type": "Active Condition",
+            "codes": [
+              {
+                "system": "SNOMED-CT",
+                "code": "75498004",
+                "display": "Acute bacterial sinusitis (disorder)"
+              }
+            ]
+          }
         },
         {
           "transition": "Chronic_Sinusitis_Continues"
@@ -277,29 +269,12 @@
     "Sinusitis_Ends": {
       "type": "ConditionEnd",
       "referenced_by_attribute": "Sinusitis Condition",
-      "conditional_transition": [
-        {
-          "condition": {
-            "condition_type": "Active Medication",
-            "codes": [
-              {
-                "system": "RxNorm",
-                "code": "562251",
-                "display": "Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet"
-              }
-            ]
-          },
-          "transition": "End_Antibiotic"
-        },
-        {
-          "transition": "Symptom1_Subsides"
-        }
-      ]
+      "direct_transition": "Symptom1_Subsides"
     },
     "End_Antibiotic": {
       "type": "MedicationEnd",
-      "medication_order": "Prescribe_Antibiotic",
-      "direct_transition": "Symptom1_Subsides"
+      "referenced_by_attribute": "Sinusitis Antibiotic",
+      "direct_transition": "Treated_Outcome"
     },
     "Symptom1_Subsides": {
       "type": "Symptom",
@@ -512,7 +487,7 @@
       "type": "Simple",
       "conditional_transition": [
         {
-          "transition": "Prescribe_Alternative_Antibiotic",
+          "transition": "Alternative_Antibiotic_Check",
           "condition": {
             "condition_type": "Active Allergy",
             "codes": [
@@ -525,21 +500,584 @@
           }
         },
         {
-          "transition": "Prescribe_Antibiotic"
+          "transition": "First_Line_Antibiotic_Check"
         }
       ]
+    },
+    "Antibiotic_Age_Check": {
+      "type": "Simple",
+      "remarks": [
+        "No antibiotic pathway is modelled for infants below 6 months."
+      ],
+      "conditional_transition": [
+        {
+          "transition": "End_Encounter",
+          "condition": {
+            "condition_type": "Age",
+            "operator": "<",
+            "quantity": 6,
+            "unit": "months"
+          }
+        },
+        {
+          "transition": "Penicillin_Allergy_Check"
+        }
+      ]
+    },
+    "First_Line_Antibiotic_Check": {
+      "type": "Simple",
+      "remarks": [
+        "The 250 MG / 125 MG tablet should not be used below 40 kg (FDA label).",
+        "A dosage here is a fixed amount, so weight-based regimens in this module record the drug, formulation and duration without a dosage."
+      ],
+      "conditional_transition": [
+        {
+          "transition": "Prescribe_Antibiotic",
+          "condition": {
+            "condition_type": "Age",
+            "operator": ">=",
+            "quantity": 18,
+            "unit": "years"
+          }
+        },
+        {
+          "transition": "Prescribe_Pediatric_Antibiotic_Tablet",
+          "condition": {
+            "condition_type": "Vital Sign",
+            "vital_sign": "Weight",
+            "operator": ">=",
+            "value": 40
+          }
+        },
+        {
+          "transition": "Prescribe_Pediatric_Antibiotic_Suspension"
+        }
+      ]
+    },
+    "Prescribe_Pediatric_Antibiotic_Tablet": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "562251",
+          "display": "Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_10_Day_Course"
+    },
+    "Prescribe_Pediatric_Antibiotic_Suspension": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "617430",
+          "display": "amoxicillin 80 MG/ML / clavulanate 11.4 MG/ML Oral Suspension"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_10_Day_Course"
+    },
+    "Alternative_Antibiotic_Check": {
+      "type": "Simple",
+      "remarks": [
+        "Children follow IDSA 2012: levofloxacin for type I penicillin hypersensitivity, otherwise clindamycin with cefixime or cefpodoxime. Cefpodoxime is used because its label covers sinusitis.",
+        "IDSA does not recommend second- or third-generation oral cephalosporins alone. AAP 2013 instead accepts cefdinir, cefuroxime or cefpodoxime alone for type I and non-type I penicillin allergy.",
+        "Reaction timing is not recorded, so anaphylaxis, hives, and angioedema with dyspnea are treated as possible type I hypersensitivity. Other reactions, including rash, are treated as non-type I.",
+        "https://doi.org/10.1093/cid/cir1043",
+        "https://doi.org/10.1542/peds.2013-1071",
+        "https://doi.org/10.1016/j.waojou.2020.100472",
+        "https://www.cdc.gov/std/treatment-guidelines/penicillin-allergy.htm"
+      ],
+      "conditional_transition": [
+        {
+          "transition": "Prescribe_Alternative_Antibiotic",
+          "condition": {
+            "condition_type": "Age",
+            "operator": ">=",
+            "quantity": 18,
+            "unit": "years"
+          }
+        },
+        {
+          "transition": "Levofloxacin_Check",
+          "condition": {
+            "condition_type": "Or",
+            "conditions": [
+              {
+                "condition_type": "Active Allergy",
+                "codes": [
+                  {
+                    "system": "RxNorm",
+                    "code": "7984",
+                    "display": "Penicillin V"
+                  }
+                ],
+                "reactions": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "39579001",
+                    "display": "Anaphylaxis (disorder)"
+                  },
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "247472004",
+                    "display": "Wheal (finding)"
+                  }
+                ]
+              },
+              {
+                "condition_type": "And",
+                "conditions": [
+                  {
+                    "condition_type": "Active Allergy",
+                    "codes": [
+                      {
+                        "system": "RxNorm",
+                        "code": "7984",
+                        "display": "Penicillin V"
+                      }
+                    ],
+                    "reactions": [
+                      {
+                        "system": "SNOMED-CT",
+                        "code": "402387002",
+                        "display": "Allergic angioedema (disorder)"
+                      }
+                    ]
+                  },
+                  {
+                    "condition_type": "Active Allergy",
+                    "codes": [
+                      {
+                        "system": "RxNorm",
+                        "code": "7984",
+                        "display": "Penicillin V"
+                      }
+                    ],
+                    "reactions": [
+                      {
+                        "system": "SNOMED-CT",
+                        "code": "267036007",
+                        "display": "Dyspnea (finding)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "transition": "Prescribe_Clindamycin_Solution",
+          "condition": {
+            "condition_type": "Age",
+            "operator": "<",
+            "quantity": 12,
+            "unit": "years"
+          }
+        },
+        {
+          "transition": "Prescribe_Clindamycin_Capsule"
+        }
+      ]
+    },
+    "Levofloxacin_Check": {
+      "type": "Simple",
+      "remarks": [
+        "Levofloxacin is limited to bacterial sinusitis. Its label has boxed warnings and covers children only for anthrax and plague, and IDSA reports more musculoskeletal events in treated children."
+      ],
+      "conditional_transition": [
+        {
+          "transition": "Prescribe_Levofloxacin_Solution",
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Active Condition",
+                "codes": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "75498004",
+                    "display": "Acute bacterial sinusitis (disorder)"
+                  }
+                ]
+              },
+              {
+                "condition_type": "Age",
+                "operator": "<",
+                "quantity": 12,
+                "unit": "years"
+              }
+            ]
+          }
+        },
+        {
+          "transition": "Prescribe_Levofloxacin_Tablet",
+          "condition": {
+            "condition_type": "Active Condition",
+            "codes": [
+              {
+                "system": "SNOMED-CT",
+                "code": "75498004",
+                "display": "Acute bacterial sinusitis (disorder)"
+              }
+            ]
+          }
+        },
+        {
+          "transition": "End_Encounter"
+        }
+      ]
+    },
+    "Prescribe_Levofloxacin_Solution": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "477391",
+          "display": "levofloxacin 25 MG/ML Oral Solution"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_10_Day_Course"
+    },
+    "Prescribe_Levofloxacin_Tablet": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "199885",
+          "display": "levofloxacin 500 MG Oral Tablet"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_10_Day_Course"
+    },
+    "Prescribe_Clindamycin_Solution": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Clindamycin",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "562266",
+          "display": "clindamycin 15 MG/ML Oral Solution"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "Prescribe_Cefpodoxime_Suspension"
+    },
+    "Prescribe_Cefpodoxime_Suspension": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "309077",
+          "display": "cefpodoxime 20 MG/ML Oral Suspension"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_Combination_Course"
+    },
+    "Prescribe_Clindamycin_Capsule": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Clindamycin",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "284215",
+          "display": "clindamycin 300 MG Oral Capsule"
+        }
+      ],
+      "prescription": {
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "Prescribe_Cefpodoxime_Tablet"
+    },
+    "Prescribe_Cefpodoxime_Tablet": {
+      "type": "MedicationOrder",
+      "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
+      "codes": [
+        {
+          "system": "RxNorm",
+          "code": "309078",
+          "display": "cefpodoxime 200 MG Oral Tablet"
+        }
+      ],
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 2,
+          "period": 1,
+          "unit": "days"
+        },
+        "duration": {
+          "quantity": 10,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_Combination_Course"
     },
     "Prescribe_Alternative_Antibiotic": {
       "type": "MedicationOrder",
       "reason": "Sinusitis Condition",
+      "assign_to_attribute": "Sinusitis Antibiotic",
       "codes": [
         {
           "system": "RxNorm",
-          "code": 1649987,
+          "code": "1649987",
           "display": "doxycycline hyclate 100 MG"
         }
       ],
-      "direct_transition": "End_Encounter"
+      "prescription": {
+        "dosage": {
+          "amount": 1,
+          "frequency": 2,
+          "period": 1,
+          "unit": "days"
+        },
+        "duration": {
+          "quantity": 7,
+          "unit": "days"
+        }
+      },
+      "direct_transition": "End_Encounter_7_Day_Course"
+    },
+    "End_Encounter_7_Day_Course": {
+      "type": "EncounterEnd",
+      "direct_transition": "Seven_Day_Course"
+    },
+    "Seven_Day_Course": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 7,
+        "unit": "days"
+      },
+      "direct_transition": "End_Antibiotic"
+    },
+    "End_Encounter_10_Day_Course": {
+      "type": "EncounterEnd",
+      "direct_transition": "Ten_Day_Course"
+    },
+    "Ten_Day_Course": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 10,
+        "unit": "days"
+      },
+      "direct_transition": "End_Antibiotic"
+    },
+    "End_Encounter_Combination_Course": {
+      "type": "EncounterEnd",
+      "direct_transition": "Combination_Course"
+    },
+    "Combination_Course": {
+      "type": "Delay",
+      "exact": {
+        "quantity": 10,
+        "unit": "days"
+      },
+      "direct_transition": "End_Clindamycin"
+    },
+    "End_Clindamycin": {
+      "type": "MedicationEnd",
+      "referenced_by_attribute": "Sinusitis Clindamycin",
+      "direct_transition": "End_Antibiotic"
+    },
+    "Treated_Outcome": {
+      "type": "Simple",
+      "remarks": [
+        "Cured or improved with antibiotics: 72.9% of adults and 78.5% of children (IDSA 2012, Table 3). Bacterial cases that do not respond are reassessed."
+      ],
+      "complex_transition": [
+        {
+          "condition": {
+            "condition_type": "Active Condition",
+            "codes": [
+              {
+                "system": "SNOMED-CT",
+                "code": "444814009",
+                "display": "Viral sinusitis (disorder)"
+              }
+            ]
+          },
+          "transition": "Sinusitis_Ends"
+        },
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {
+                "condition_type": "Active Condition",
+                "codes": [
+                  {
+                    "system": "SNOMED-CT",
+                    "code": "75498004",
+                    "display": "Acute bacterial sinusitis (disorder)"
+                  }
+                ]
+              },
+              {
+                "condition_type": "Age",
+                "operator": "<",
+                "quantity": 18,
+                "unit": "years"
+              }
+            ]
+          },
+          "distributions": [
+            {
+              "distribution": 0.785,
+              "transition": "Sinusitis_Ends"
+            },
+            {
+              "distribution": 0.215,
+              "transition": "Infection_Follow_Up"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "condition_type": "Active Condition",
+            "codes": [
+              {
+                "system": "SNOMED-CT",
+                "code": "75498004",
+                "display": "Acute bacterial sinusitis (disorder)"
+              }
+            ]
+          },
+          "distributions": [
+            {
+              "distribution": 0.729,
+              "transition": "Sinusitis_Ends"
+            },
+            {
+              "distribution": 0.271,
+              "transition": "Infection_Follow_Up"
+            }
+          ]
+        },
+        {
+          "transition": "Chronic_Sinusitis_Continues"
+        }
+      ]
+    },
+    "Observed_Bacterial_Outcome": {
+      "type": "Simple",
+      "remarks": [
+        "Cured or improved without antibiotics: 65.0% of adults and 59.7% of children (IDSA 2012, Table 3). The same rates are assumed after a failed course. Unresolved cases are reassessed."
+      ],
+      "complex_transition": [
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": "<",
+            "quantity": 18,
+            "unit": "years"
+          },
+          "distributions": [
+            {
+              "distribution": 0.597,
+              "transition": "Sinusitis_Ends"
+            },
+            {
+              "distribution": 0.403,
+              "transition": "Infection_Follow_Up"
+            }
+          ]
+        },
+        {
+          "distributions": [
+            {
+              "distribution": 0.65,
+              "transition": "Sinusitis_Ends"
+            },
+            {
+              "distribution": 0.35,
+              "transition": "Infection_Follow_Up"
+            }
+          ]
+        }
+      ]
+    },
+    "Infection_Follow_Up": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Sinusitis Condition",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "390906007",
+          "display": "Follow-up encounter (procedure)"
+        }
+      ],
+      "direct_transition": "Reassess_Infection"
+    },
+    "Reassess_Infection": {
+      "type": "Simple",
+      "remarks": [
+        "IDSA advises looking for resistant pathogens, noninfectious causes and structural abnormalities after treatment failure. These results are not modelled, so a second course is not chosen automatically."
+      ],
+      "conditional_transition": [
+        {
+          "transition": "End_Encounter",
+          "condition": {
+            "condition_type": "PriorState",
+            "name": "End_Antibiotic",
+            "since": "Doctor_Visit"
+          }
+        },
+        {
+          "transition": "Antibiotic_Age_Check"
+        }
+      ]
     },
     "Nebulizer": {
       "type": "Device",

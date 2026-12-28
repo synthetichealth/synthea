@@ -558,19 +558,35 @@ public abstract class Logic implements Serializable {
    * Represents an active allergy logic condition.
    */
   public static class ActiveAllergy extends ActiveLogic {
+    private List<Code> reactions;
+
     @Override
     boolean checkCode(Person person, Code code) {
-      return person.record.present.containsKey(code.code);
+      return hasReaction(person.record.present.get(code.code));
     }
 
     @Override
     boolean checkAttribute(Person person, Entry entry) {
-      return person.record.present.containsKey(entry.type);
+      return hasReaction(person.record.present.get(entry.type));
     }
 
     @Override
     Entry findItemWhenMultipleRecords(Person person, Code code) {
-      return findEntryFromHistory(person, HealthRecord.Allergy.class, code);
+      Entry entry = findEntryFromHistory(person, HealthRecord.Allergy.class, code);
+      return hasReaction(entry) ? entry : null;
+    }
+
+    private boolean hasReaction(Entry entry) {
+      if (entry == null || this.reactions == null) {
+        return entry != null;
+      }
+      if (!(entry instanceof HealthRecord.Allergy)
+          || ((HealthRecord.Allergy) entry).reactions == null) {
+        return false;
+      }
+      return ((HealthRecord.Allergy) entry).reactions.keySet().stream()
+          .anyMatch(recorded -> this.reactions.stream()
+              .anyMatch(reaction -> reaction.code.equals(recorded.code)));
     }
 
     @Override
