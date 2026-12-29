@@ -153,8 +153,8 @@ dependencies {
   testImplementation 'org.powermock:powermock-module-junit4:2.0.9'
   testImplementation 'org.powermock:powermock-api-mockito2:2.0.9'
   testImplementation 'com.github.tomakehurst:wiremock-jre8:2.33.2'
-  testImplementation 'com.helger:ph-schematron:5.6.5'
-  testImplementation 'com.helger:ph-commons:9.5.5'
+  testImplementation 'com.helger.schematron:ph-schematron-api:7.1.2'
+  testImplementation 'com.helger.schematron:ph-schematron-xslt:7.1.2'
   testImplementation 'com.squareup.okhttp3:mockwebserver:4.10.0'
 }
 
