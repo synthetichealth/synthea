@@ -759,9 +759,9 @@
       "type": "MedicationOrder",
       "codes": [
         {
-          "system": "RxNorm",
-          "code": 999998,
-          "display": "amlodipine 5 MG / hydrochlorothiazide 12.5 MG / olmesartan medoxomil 40 MG [Tribenzor]"
+          "system": "http://fdasis.nlm.nih.gov",
+          "code": "Y1J4NP8FF0",
+          "display": "LERONLIMAB"
         }
       ],
       "administration": true,
@@ -906,9 +906,9 @@
       "type": "MedicationOrder",
       "codes": [
         {
-          "system": "RxNorm",
-          "code": 999970,
-          "display": "amlodipine / hydrochlorothiazide / olmesartan Oral Tablet [Tribenzor]"
+          "system": "http://fdasis.nlm.nih.gov",
+          "code": "IE4X6497XK",
+          "display": "LENZILUMAB"
         }
       ],
       "administration": true,
@@ -970,9 +970,9 @@
       "type": "MedicationOrder",
       "codes": [
         {
-          "system": "RxNorm",
-          "code": 999970,
-          "display": "amlodipine / hydrochlorothiazide / olmesartan Oral Tablet [Tribenzor]"
+          "system": "http://fdasis.nlm.nih.gov",
+          "code": "564AW1RR37",
+          "display": "ZEGOCRACTIN (CM4620)"
         }
       ],
       "administration": true,
@@ -995,9 +995,9 @@
       "type": "MedicationOrder",
       "codes": [
         {
-          "system": "RxNorm",
-          "code": 999970,
-          "display": "amlodipine / hydrochlorothiazide / olmesartan Oral Tablet [Tribenzor]"
+          "system": "http://fdasis.nlm.nih.gov",
+          "code": "A67JUW790C",
+          "display": "AVIPTADIL"
         }
       ],
       "administration": true,
@@ -1040,9 +1040,9 @@
       "type": "MedicationOrder",
       "codes": [
         {
-          "system": "RxNorm",
-          "code": 999970,
-          "display": "amlodipine / hydrochlorothiazide / olmesartan Oral Tablet [Tribenzor]"
+          "system": "http://fdasis.nlm.nih.gov",
+          "code": "FN12T66RMN",
+          "display": "EFPREZIMOD ALFA (CD24Fc)"
         }
       ],
       "administration": true,
