@@ -127,7 +127,7 @@
         {
           "system": "RxNorm",
           "code": "1000126",
-          "display": "1 ML medroxyPROGESTERone acetate 150 MG/ML Injection"
+          "display": "1 ML medroxyprogesterone acetate 150 MG/ML Injection"
         }
       ],
       "direct_transition": "Initial_Injection_By_Physician",
