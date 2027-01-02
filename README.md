@@ -96,6 +96,14 @@ Some settings can be changed in `./src/main/resources/synthea.properties`.
 
 Synthea<sup>TM</sup> will output patient records in C-CDA and FHIR formats in `./output`.
 
+### Sample downloads
+
+`./generate_samples.sh` writes five ZIPs and one shared run metadata file,
+`synthea_sample_data_metadata_latest.json`, to `./samples/`. The JSON sits alongside
+the ZIPs so FHIR importers only encounter FHIR data inside the archives.
+For a matching copy of the [latest samples](https://github.com/synthetichealth/synthea-sample-data/tree/main/downloads/latest)
+and their metadata, download both from the same commit.
+
 ### Synthea<sup>TM</sup> GraphViz
 Generate graphical visualizations of Synthea<sup>TM</sup> rules and modules.
 ```
